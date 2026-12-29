@@ -1,5 +1,9 @@
 # Bridge Builder: Engineering Edition
 
+# [>> PLAY GAME IN BROWSER <<](https://tereami.github.io/BridgeBuilder/)
+
+![Building a bridge and running the train across it](bridge.gif)
+
 ## Play
 Double-click `index.html`. It works offline in any modern browser.
 
