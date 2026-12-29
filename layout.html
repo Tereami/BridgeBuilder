@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bridge Builder: Engineering Edition</title>
+<style>
+  * { box-sizing: border-box }
+  body { margin: 0; font: 14px system-ui, sans-serif; color: #1d2733; background: #eef2f5; display: flex; height: 100vh; overflow: hidden }
+  #win { position: absolute; top: 24px; left: 50%; transform: translateX(-50%); width: min(360px, 90%); background: #fff; border: 1px solid #d5dde5; border-radius: 10px; box-shadow: 0 8px 28px #0003; padding: 18px; text-align: center }
+  #win[hidden] { display: none }
+  #win h2 { font-size: 20px; text-transform: none; letter-spacing: 0; color: #1f7a3f; margin: 0 0 6px }
+  #win-text { white-space: pre-line }
+  #win .row { justify-content: center; margin: 0 }
+  #stars { color: #b7791f; float: right }
+  #win .row button[hidden] { display: none }
+  #next { background: #1f7a3f; color: #fff; border-color: #1f7a3f; font-weight: 600 }
+  main { position: relative; flex: 1; display: flex; flex-direction: column; min-width: 0; min-height: 0 }
+  canvas { flex: 1; width: 100%; min-height: 0; touch-action: none; display: block; cursor: crosshair }
+  #status { padding: 10px 14px; background: #fff; border-top: 1px solid #d5dde5; min-height: 42px }
+  #status.fail { background: #fdecea } #status.win { background: #e7f6ea }
+  aside { width: 290px; overflow-y: auto; background: #fff; border-left: 1px solid #d5dde5; padding: 12px }
+  h1 { font-size: 16px; margin: 0 0 8px } h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: #64748b; margin: 16px 0 6px }
+  button, select, input { font: inherit; padding: 5px 8px; border: 1px solid #bcc7d2; border-radius: 6px; background: #fff; color: inherit }
+  button { cursor: pointer } button.on { background: #1d2733; color: #fff; border-color: #1d2733 }
+  button:disabled { opacity: .4; cursor: default }
+  input:disabled, select:disabled { background: #e2e6ea; color: #7b8794; border-color: #cfd6dd; cursor: not-allowed; opacity: 1 }
+  #new-game { width: 100%; padding: 10px; margin-bottom: 12px; font-size: 16px; font-weight: 600; border: 2px solid #1d2733 }
+  #test { width: 100%; padding: 10px; background: #1f7a3f; color: #fff; border: 0; font-weight: 600; margin-top: 8px }
+  .row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 6px }
+  label { display: flex; justify-content: space-between; align-items: center; margin: 4px 0; gap: 8px } label input, label select { width: 110px }
+  progress { width: 100%; height: 10px }
+  .muted { color: #64748b; font-size: 13px }
+  #inspect { white-space: pre-line; font-size: 13px; min-height: 100px }
+  @media (max-width: 760px) { body { flex-direction: column; height: auto; overflow: auto } main { height: 68vh; flex: none } aside { width: 100%; border: 0 } }
+</style>
+</head>
+<body>
+<main>
+  <canvas id="view"></canvas>
+  <div id="win" role="dialog" aria-labelledby="win-title" hidden>
+    <h2 id="win-title">Congrats!</h2>
+    <p id="win-text"></p>
+    <div class="row"><button id="next">Next level</button><button id="heavier">Increase mass</button><button id="close-win">View the bridge</button></div>
+  </div>
+  <div id="status"></div>
+</main>
+<aside>
+  <button id="new-game" title="Erase all bridges and stars">New game</button>
+  <h1>Bridge Builder <span class="muted">Engineering</span> <span id="stars" title="Stars earned">★ 0</span></h1>
+  <select id="level" style="width:100%"></select>
+  <p class="muted" id="hint"></p>
+
+  <div>Rod length used: <b id="used"></b></div>
+  <progress id="bar" max="1" value="0"></progress>
+  <button id="test">Run the train</button>
+
+  <h2>Tools</h2>
+  <div class="row"><button id="t-rod" class="on">Rod (R)</button><button id="t-del">Delete (D)</button><button id="t-sup">Support (S)</button></div>
+  <div class="row"><button id="undo">Undo</button><button id="redo">Redo</button><button id="clear">Clear</button></div>
+  <div class="row"><button id="t-info" title="Show data on every rod (I)">Rods info: off</button></div>
+  <div class="row"><button id="export">Export</button><button id="import">Import</button><input type="file" id="file" accept=".json" hidden></div>
+
+  <h2>Rod inspector</h2>
+  <div id="inspect" class="muted"></div>
+
+  <h2>Rod material and tube</h2>
+  <label>Preset <select id="preset"></select></label>
+  <label>E, GPa <input id="E" type="number" min="1" max="1000"></label>
+  <label>Yield, MPa <input id="sy" type="number" min="1" max="3000"></label>
+  <label>Density, kg/m³ <input id="rho" type="number" min="0" max="25000"></label>
+  <label>Diameter, mm <input id="D" type="number" min="10" max="1000"></label>
+  <label>Wall, mm <input id="t" type="number" min="0.5" max="500" step="0.5"></label>
+
+  <h2>Train</h2>
+  <label>Train mass, t <input id="mass" type="number" min="0" max="500" step="0.1"></label>
+  <label>Span, m <input id="span" type="number" min="4" max="60" step="2"></label>
+  <p class="muted">A locomotive and three carriages of equal mass. Material, tube, train mass and span can be changed in the Sandbox only.</p>
+</aside>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>
